@@ -2,11 +2,11 @@
 --Student นายศุภวิชญ์ หาญมนตรี
 
 -- *********แบบฝึกหัด Basic Query #2 ***************
- 
- --1. จงแสดงรหัสสินค้า ชื่อสินค้า ราคาต่อหน่วย เฉพาะสินค้าประเภท Seafood
- --แบบ Product
 
-SELECT 
+--1. จงแสดงรหัสสินค้า ชื่อสินค้า ราคาต่อหน่วย เฉพาะสินค้าประเภท Seafood
+--แบบ Product
+
+SELECT
     ProductID,
     ProductName,
     UnitPrice
@@ -15,10 +15,10 @@ FROM
 WHERE
     Products.CategoryID = Categories.CategoryID
     AND Categories.CategoryName = 'Seafood';
- 
+
 --แบบ Join
 
-SELECT 
+SELECT
     P.ProductID,
     P.ProductName,
     P.UnitPrice
@@ -31,7 +31,7 @@ WHERE
 ---------------------------------------------------------------------
 --2.จงแสดงชื่อบริษัทลูกค้า ประเทศที่ลูกค้าอยู่ และจำนวนใบสั่งซื้อที่ลูกค้านั้น ๆ ที่รายการสั่งซื้อในปี 1997
 --แบบ Product
-SELECT 
+SELECT
     c.CompanyName,
     c.Country,
     COUNT(o.OrderID) AS OrderCount
@@ -46,7 +46,7 @@ GROUP BY
 
 --แบบ Join
 
-SELECT 
+SELECT
     C.CompanyName,
     C.Country,
     COUNT(O.OrderID) AS OrderCount
@@ -63,7 +63,7 @@ GROUP BY
 --3. จงแสดงรหัสสินค้า ชื่อสินค้า ราคาต่อหน่วย ชื่อบริษัทและประเทศที่จัดจำหน่ายสินค้านั้น ๆ
 --แบบ Product
 
-SELECT 
+SELECT
     p.ProductID,
     p.ProductName,
     p.UnitPrice,
@@ -76,7 +76,7 @@ WHERE
 
 --แบบ Join
 
-SELECT 
+SELECT
     P.ProductID,
     P.ProductName,
     P.UnitPrice,
@@ -91,7 +91,7 @@ FROM
 --เฉพาะที่ทำรายการขายช่วงเดือนมกราคม-เมษายน ปี 1997 และแสดงเฉพาะพนักงานที่ทำรายการขายมากกว่า 10 ใบสั่งซื้อ 
 --แบบ Product
 
-SELECT 
+SELECT
     e.FirstName + ' ' + e.LastName AS FullName,
     e.Title AS Position,
     COUNT(o.OrderID) AS OrderCount
@@ -110,7 +110,7 @@ HAVING
 
 --แบบ Join
 
-SELECT 
+SELECT
     E.FirstName + ' ' + E.LastName AS FullName,
     E.Title AS Position,
     COUNT(O.OrderID) AS OrderCount
@@ -131,7 +131,7 @@ HAVING
 --5.จงแสดงรหัสสินค้า ชื่อสินค้า ยอดขายรวม(ไม่คิดส่วนลด) ของสินค้าแต่ละชนิด
 --แบบ Product
 
-SELECT 
+SELECT
     p.ProductID,
     p.ProductName,
     SUM(od.UnitPrice * od.Quantity) AS TotalSales
@@ -139,13 +139,13 @@ FROM
     Products p, [Order Details] od
 WHERE
     p.ProductID = od.ProductID
-GROUP BY
+GROUP BY 
     p.ProductID,
     p.ProductName;
 
 --แบบ Join
 
-SELECT 
+SELECT
     P.ProductID,
     P.ProductName,
     SUM(OD.UnitPrice * OD.Quantity) AS TotalSales
@@ -160,7 +160,7 @@ GROUP BY
 /*6.จงแสดงรหัสบริษัทจัดส่ง ชื่อบริษัทจัดส่ง จำนวนใบสั่งซื้อที่จัดส่งไปยังประเทศสหรัฐอเมริกา, 
 อิตาลี, สหราชอาณาจักร, แคนาดา ในเดือนมกราคม-สิงหาคม ปี 1997 */
 --แบบ Product
-SELECT 
+SELECT
     s.ShipperID,
     s.CompanyName,
     COUNT(o.OrderID) AS OrderCount
@@ -177,7 +177,7 @@ GROUP BY
 
 --แบบ Join
 
-SELECT 
+SELECT
     S.ShipperID,
     S.CompanyName,
     COUNT(O.OrderID) AS OrderCount
@@ -195,32 +195,38 @@ GROUP BY
 ---------------------------------------------------------------------
 -- *** 3 ตาราง ****
 /*7 : จงแสดงเลขเดือน ยอดสั่งซื้อรวม(ไม่คิดส่วนลด) เฉพาะรายการสั่งซื้อที่ทำรายการขายในปี 1996 
-และจัดส่งไปยังประเทศสหราชอาณาจักร,เบลเยี่ยม, โปรตุเกส */
+และจัดส่งไปยังประเทศสหราชอาณาจักร,เบลเยี่ยม, โปรตุเกส ของพนักงานขายชื่อ Nancy Davolio */
 --แบบ Product
 
-SELECT 
+SELECT
     MONTH(o.OrderDate) AS OrderMonth,
     SUM(od.UnitPrice * od.Quantity) AS TotalOrderAmount
 FROM
-    Orders o, [Order Details] od
+    Orders o, [Order Details] od, Employees e
 WHERE
     o.OrderID = od.OrderID
+    AND o.EmployeeID = e.EmployeeID
+    AND e.FirstName = 'Nancy'
+    AND e.LastName = 'Davolio'
     AND o.ShipCountry IN ('UK', 'Belgium', 'Portugal')
     AND YEAR(o.OrderDate) = 1996
 GROUP BY
-    MONTH(o.OrderDate);
+    MONTH(o.OrderDate);f
 
 --แบบ Join
 
-SELECT 
+SELECT
     MONTH(O.OrderDate) AS OrderMonth,
     SUM(OD.UnitPrice * OD.Quantity) AS TotalOrderAmount
 FROM
     Orders O
     JOIN [Order Details] OD ON O.OrderID = OD.OrderID
+    JOIN Employees E ON O.EmployeeID = E.EmployeeID
 WHERE
     O.ShipCountry IN ('UK', 'Belgium', 'Portugal')
     AND YEAR(O.OrderDate) = 1996
+    AND E.FirstName = 'Nancy'
+    AND E.LastName = 'Davolio'
 GROUP BY
     MONTH(O.OrderDate);
 
@@ -230,7 +236,7 @@ GROUP BY
 จัดเรียงข้อมูลตามยอดสั่งซื้อมากไปหาน้อย*/
 --แบบ Product
 
-SELECT 
+SELECT
     c.CustomerID,
     c.CompanyName,
     SUM(od.UnitPrice * od.Quantity) AS TotalOrderAmount
@@ -249,7 +255,7 @@ ORDER BY
 
 --แบบ Join
 
-SELECT 
+SELECT
     C.CustomerID,
     C.CompanyName,
     SUM(OD.UnitPrice * OD.Quantity) AS TotalOrderAmount
@@ -271,7 +277,7 @@ ORDER BY
 /*9 : จงแสดงรหัสผู้จัดส่ง ชื่อบริษัทผู้จัดส่ง ยอดรวมค่าจัดส่ง เฉพาะรายการสั่งซื้อที่ Nancy Davolio เป็นผู้ทำรายการขาย*/
 --แบบ Product
 
-SELECT 
+SELECT
     s.ShipperID,
     s.CompanyName,
     SUM(o.Freight) AS TotalFreight
@@ -288,7 +294,7 @@ GROUP BY
 
 --แบบ Join
 
-SELECT 
+SELECT
     S.ShipperID,
     S.CompanyName,
     SUM(O.Freight) AS TotalFreight
@@ -303,37 +309,35 @@ GROUP BY
     S.ShipperID,
     S.CompanyName;
 
----------------------------------------------------------------------------------
+------------------------------------------------
 /*10 : จงแสดงข้อมูลรหัสใบสั่งซื้อ วันที่สั่งซื้อ รหัสลูกค้าที่สั่งซื้อ ประเทศที่จัดส่ง จำนวนที่สั่งซื้อทั้งหมด ของสินค้าชื่อ Tofu ในช่วงปี 1997*/
 --แบบ Product
 
-SELECT 
+SELECT
     o.OrderID,
     o.OrderDate,
-    c.CustomerID,
+    o.CustomerID,
     o.ShipCountry,
-    SUM(od.Quantity) AS TotalQuantity
+    od.Quantity
 FROM
-    Orders o, Customers c, [Order Details] od, Products p
+    Orders o,
+    [Order Details] od,
+    Products p
 WHERE
-    o.CustomerID = c.CustomerID
-    AND o.OrderID = od.OrderID
+    o.OrderID = od.OrderID
     AND od.ProductID = p.ProductID
     AND p.ProductName = 'Tofu'
     AND YEAR(o.OrderDate) = 1997
-GROUP BY
-    o.OrderID,
-    o.OrderDate,
-    c.CustomerID,
-    o.ShipCountry;
 
 --แบบ Join
-SELECT 
+
+SELECT
     O.OrderID,
     O.OrderDate,
     C.CustomerID,
+    C.CompanyName,
     O.ShipCountry,
-    SUM(OD.Quantity) AS TotalQuantity
+    OD.Quantity
 FROM
     Orders O
     JOIN Customers C ON O.CustomerID = C.CustomerID
@@ -341,18 +345,13 @@ FROM
     JOIN Products P ON OD.ProductID = P.ProductID
 WHERE
     P.ProductName = 'Tofu'
-    AND YEAR(O.OrderDate) = 1997
-GROUP BY
-    O.OrderID,
-    O.OrderDate,
-    C.CustomerID,
-    O.ShipCountry;
+    AND YEAR(O.OrderDate) = 1997;
 
 -----------------------------------------------------------------------------
 /*11 : จงแสดงข้อมูลรหัสสินค้า ชื่อสินค้า ยอดขายรวม(ไม่คิดส่วนลด) ของสินค้าแต่ละรายการเฉพาะที่มีการสั่งซื้อในเดือน มค.-สค. ปี 1997*/
 --แบบ Product
 
-SELECT 
+SELECT
     p.ProductID,
     p.ProductName,
     SUM(od.UnitPrice * od.Quantity) AS TotalSales
@@ -369,7 +368,7 @@ GROUP BY
 
 --แบบ Join
 
-SELECT 
+SELECT
     P.ProductID,
     P.ProductName,
     SUM(OD.UnitPrice * OD.Quantity) AS TotalSales
@@ -389,7 +388,7 @@ GROUP BY
 /*12 : จงแสดงข้อมูลรหัสประเภทสินค้า ชื่อประเภทสินค้า ยอดสั่งซื้อรวม(ไม่คิดส่วนลด) เฉพาะที่มีการจัดส่งไปประเทศสหรัฐอเมริกา ในปี 1997*/
 --แบบ Product
 
-SELECT 
+SELECT
     c.CategoryID,
     c.CategoryName,
     SUM(od.UnitPrice * od.Quantity) AS TotalOrderAmount
@@ -407,7 +406,7 @@ GROUP BY
 
 --แบบ Join
 
-SELECT 
+SELECT
     C.CategoryID,
     C.CategoryName,
     SUM(OD.UnitPrice * OD.Quantity) AS TotalOrderAmount
@@ -418,7 +417,7 @@ FROM
     JOIN Orders O ON OD.OrderID = O.OrderID
 WHERE
     O.ShipCountry = 'USA'
-    AND YEAR(O.OrderDate) = 1997    
+    AND YEAR(O.OrderDate) = 1997
 GROUP BY
     C.CategoryID,
     C.CategoryName;
@@ -428,7 +427,7 @@ GROUP BY
 ไปยังประเทศสหรัฐอเมริกา และทำการสั่งซื้อในปี 1997 */
 --แบบ Product
 
-SELECT 
+SELECT
     e.EmployeeID,
     e.FirstName + ' ' + e.LastName AS FullName,
     SUM(od.UnitPrice * od.Quantity) AS TotalSales
@@ -448,7 +447,7 @@ GROUP BY
 
 --แบบ Join
 
-SELECT 
+SELECT
     E.EmployeeID,
     E.FirstName + ' ' + E.LastName AS FullName,
     SUM(OD.UnitPrice * OD.Quantity) AS TotalSales
@@ -470,7 +469,7 @@ GROUP BY
 /*14 : จงแสดงรหัสสินค้า ชื่อสินค้า ยอดขายรวม เฉพาะสินค้าที่นำมาจัดจำหน่ายจากประเทศญี่ปุ่น และมีการสั่งซื้อในปี 1997 และจัดส่งไปยังประเทศสหรัฐอเมริกา */
 --แบบ Product
 
-SELECT 
+SELECT
     p.ProductID,
     p.ProductName,
     SUM(od.UnitPrice * od.Quantity) AS TotalSales
@@ -485,11 +484,11 @@ WHERE
     AND o.ShipCountry = 'USA'
 GROUP BY
     p.ProductID,
-    p.ProductName; 
+    p.ProductName;
 
 --แบบ Join
 
-SELECT 
+SELECT
     P.ProductID,
     P.ProductName,
     SUM(OD.UnitPrice * OD.Quantity) AS TotalSales
@@ -511,7 +510,7 @@ GROUP BY
 /*15 : จงแสดงรหัสลูกค้า ชื่อบริษัทลูกค้า ยอดสั่งซื้อรวมของการสั่งซื้อสินค้าประเภท Beverages ของลูกค้าแต่ละบริษัท  และสั่งซื้อในปี 1997 จัดเรียงตามยอดสั่งซื้อจากมากไปหาน้อย*/
 --แบบ Product
 
-SELECT 
+SELECT
     c.CustomerID,
     c.CompanyName,
     SUM(od.UnitPrice * od.Quantity) AS TotalOrderAmount
@@ -532,7 +531,7 @@ ORDER BY
 
 --แบบ Join
 
-SELECT 
+SELECT
     C.CustomerID,
     C.CompanyName,
     SUM(OD.UnitPrice * OD.Quantity) AS TotalOrderAmount
@@ -555,7 +554,7 @@ ORDER BY
 /*16 : จงแสดงรหัสผู้จัดส่ง ชื่อบริษัทที่จัดส่ง จำนวนใบสั่งซื้อที่จัดส่งสินค้าประเภท Seafood ไปยังประเทศสหรัฐอเมริกา ในปี 1997 */
 --แบบ Product
 
-SELECT 
+SELECT
     s.ShipperID,
     s.CompanyName,
     COUNT(o.OrderID) AS OrderCount
@@ -575,7 +574,7 @@ GROUP BY
 
 --แบบ Join
 
-SELECT 
+SELECT
     S.ShipperID,
     S.CompanyName,
     COUNT(O.OrderID) AS OrderCount
@@ -584,7 +583,7 @@ FROM
     JOIN Orders O ON S.ShipperID = O.ShipVia
     JOIN [Order Details] OD ON O.OrderID = OD.OrderID
     JOIN Products P ON OD.ProductID = P.ProductID
-    JOIN Categories CAT ON P.CategoryID = CAT.CategoryID    
+    JOIN Categories CAT ON P.CategoryID = CAT.CategoryID
 WHERE
     CAT.CategoryName = 'Seafood'
     AND O.ShipCountry = 'USA'
@@ -600,7 +599,7 @@ GROUP BY
 
 --แบบ Product
 
-SELECT 
+SELECT
     cat.CategoryID,
     cat.CategoryName,
     SUM(od.UnitPrice * od.Quantity) AS TotalOrderAmount
@@ -620,10 +619,10 @@ WHERE
 GROUP BY
     cat.CategoryID,
     cat.CategoryName;
-    
+
 --แบบ Join
 
-SELECT 
+SELECT
     CAT.CategoryID,
     CAT.CategoryName,
     SUM(OD.UnitPrice * OD.Quantity) AS TotalOrderAmount
@@ -638,7 +637,7 @@ WHERE
     E.FirstName = 'Margaret'
     AND E.LastName = 'Peacock'
     AND C.Country IN ('USA', 'UK', 'Canada')
-    AND YEAR(O.OrderDate) = 1997    
+    AND YEAR(O.OrderDate) = 1997
 GROUP BY
     CAT.CategoryID,
     CAT.CategoryName;
@@ -646,10 +645,9 @@ GROUP BY
 ---------------------------------------------------------------------------
 /*18 : จงแสดงรหัสสินค้า ชื่อสินค้า ยอดสั่งซื้อรวม(ไม่คิดส่วนลด) ของสินค้าที่จัดจำหน่ายโดยบริษัทที่อยู่ประเทศสหรัฐอเมริกา ที่มีการสั่งซื้อในปี 1997 
 จากลูกค้าที่อาศัยอยู่ในประเทศสหรัฐอเมริกา และทำการขายโดยพนักงานที่อาศัยอยู่ในประเทศสหรัฐอเมริกา */
-
 --แบบ Product
 
-SELECT 
+SELECT
     p.ProductID,
     p.ProductName,
     SUM(od.UnitPrice * od.Quantity) AS TotalOrderAmount
@@ -672,7 +670,7 @@ GROUP BY
 
 --แบบ Join
 
-SELECT 
+SELECT
     P.ProductID,
     P.ProductName,
     SUM(OD.UnitPrice * OD.Quantity) AS TotalOrderAmount
@@ -691,6 +689,5 @@ WHERE
 GROUP BY
     P.ProductID,
     P.ProductName;
-
 
 ---------------------------------------------------------------------------
